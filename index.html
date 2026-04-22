@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PLAYZ - Gaming Lounge Billing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #0b0e1a;
+            padding: 16px;
+        }
+        .app-container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: #0f121f;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            padding-bottom: 20px;
+        }
+        /* header */
+        .header {
+            background: linear-gradient(135deg, #1a1f2e, #0c0f1a);
+            padding: 20px 20px 16px;
+            text-align: center;
+            border-bottom: 2px solid #2e3a5e;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #ffd966;
+            letter-spacing: 1px;
+        }
+        .header p {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .shop-contact {
+            background: #1e2538;
+            margin: 12px 16px 0;
+            padding: 8px 12px;
+            border-radius: 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #ddd;
+        }
+        /* tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 16px 16px 0;
+            background: #0f121f;
+        }
+        .tab-btn {
+            flex: 1;
+            background: #1e2538;
+            border: none;
+            padding: 12px 0;
+            border-radius: 28px;
+            font-weight: bold;
+            color: #ccc;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #ffb347;
+            color: #0b0e1a;
+            box-shadow: 0 4px 12px rgba(255,180,70,0.3);
+        }
+        .tab-pane {
+            display: none;
+            padding: 20px 16px;
+            animation: fade 0.2s ease;
+        }
+        .tab-pane.active-pane {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        /* cards */
+        .game-card {
+            background: #161c2c;
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .game-title {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .ps5-badge { color: #2a6fdb; }
+        .pool-badge { color: #3bac6a; }
+        .snooker-badge { color: #e67e22; }
+        .joystick-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .joy-btn {
+            background: #252e44;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .joy-btn.selected {
+            background: #ffb347;
+            color: #111;
+            box-shadow: 0 0 0 2px #ffd966;
+        }
+        .rate-row {
+            background: #0f121f;
+            padding: 12px;
+            border-radius: 24px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .duration-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .dur-btn {
+            flex: 1;
+            background: #2a324b;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        .dur-btn.selected-dur {
+            background: #ffb347;
+            color: #0b0e1a;
+        }
+        .timer-section {
+            background: #0b0e1a;
+            padding: 12px;
+            border-radius: 30px;
+            text-align: center;
+            margin: 15px 0 10px;
+        }
+        .timer-display {
+            font-size: 32px;
+            font-family: monospace;
+            letter-spacing: 2px;
+            font-weight: bold;
+            color: #ffd966;
+        }
+        .action-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .btn-start {
+            background: #2e7d32;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            flex: 1;
+            cursor: pointer;
+        }
+        .btn-stop {
+            background: #b71c1c;
+            flex: 1;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        .amount-display {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            background: #00000055;
+            padding: 8px;
+            border-radius: 30px;
+            margin-top: 10px;
+        }
+        hr { border-color: #2e3a5e; margin: 12px 0; }
+        .bill-area {
+            background: #1a1f2e;
+            border-radius: 28px;
+            padding: 16px;
+            margin-top: 10px;
+        }
+        .bill-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #2e3a5e;
+        }
+        .total-bill {
+            font-size: 20px;
+            font-weight: bold;
+            background: #ffb34720;
+            padding: 12px;
+            border-radius: 32px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .whatsapp-btn {
+            background: #25D366;
+            width: 100%;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 16px;
+            cursor: pointer;
+            color: white;
+        }
+        .report-card {
+            background: #161c2c;
+            border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .income-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+        .footer-nav {
+            display: flex;
+            justify-content: space-around;
+            background: #0a0d17;
+            padding: 12px 16px;
+            margin-top: 8px;
+            border-top: 1px solid #2a324b;
+        }
+        .nav-item {
+            color: #aaa;
+            text-align: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .reset-day-btn {
+            background: #ff9800;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 30px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="header">
+        <h1>🎮 PLAYZ</h1>
+        <p>SNOOKER & GAMING LOUNGE</p>
+        <div class="shop-contact">📞 +91 85906 08881 &nbsp;|&nbsp; 📍 Live Timer & Auto Billing</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="billing">🧾 Billing</button>
+        <button class="tab-btn" data-tab="reports">📊 Reports</button>
+    </div>
+
+    <!-- Billing Tab -->
+    <div id="billingTab" class="tab-pane active-pane">
+        <!-- PS5 CARD -->
+        <div class="game-card">
+            <div class="game-title"><span class="ps5-badge">🎮 PS5</span> <span style="font-size:14px;">SELECT JOYSTICK</span></div>
+            <div class="joystick-row" id="ps5JoystickGroup">
+                <button data-joy="1" class="joy-btn">1 Joystick</button>
+                <button data-joy="2" class="joy-btn selected">2 Joysticks</button>
+                <button data-joy="3" class="joy-btn">3 Joysticks</button>
+                <button data-joy="4" class="joy-btn">4 Joysticks</button>
+            </div>
+            <div class="rate-row">
+                <span>💰 Rate</span>
+                <span id="ps5RateLabel">₹180 / hour</span>
+            </div>
+            <div class="duration-buttons" id="ps5DurGroup">
+                <button data-dur="hour" class="dur-btn selected-dur">1 Hour</button>
+                <button data-dur="half" class="dur-btn">½ Hour</button>
+            </div>
+            <div class="timer-section">
+                <div class="timer-display" id="ps5Timer">00:00:00</div>
+                <div class="action-btns">
+                    <button class="btn-start" data-game="ps5">▶ START GAME</button>
+                    <button class="btn-stop" data-game="ps5">⏹ STOP GAME</button>
+                </div>
+                <div class="amount-display" id="ps5Amount">Amount: ₹0</div>
+            </div>
+        </div>
+
+        <!-- 8 POOL CARD -->
+        <div class="game-card">
+            <div class="game-title"><span class="pool-badge">🎱 8 POOL</span></div>
+            <div class="duration-buttons" id="poolDurGroup">
+                <button data-dur="hour" class="dur-btn selected-dur">1 Hour (₹180)</button>
+                <button data-dur="half" class="dur-btn">½ Hour (₹120)</button>
+            </div>
+            <div class="timer-section">
+                <div class="timer-display" id="poolTimer">00:00:00</div>
+                <div class="action-btns">
+                    <button class="btn-start" data-game="pool">▶ START GAME</button>
+                    <button class="btn-stop" data-game="pool">⏹ STOP GAME</button>
+                </div>
+                <div class="amount-display" id="poolAmount">Amount: ₹0</div>
+            </div>
+        </div>
+
+        <!-- SNOOKER CARD -->
+        <div class="game-card">
+            <div class="game-title"><span class="snooker-badge">🎱 SNOOKER</span></div>
+            <div class="duration-buttons" id="snookerDurGroup">
+                <button data-dur="hour" class="dur-btn selected-dur">1 Hour (₹220)</button>
+                <button data-dur="half" class="dur-btn">½ Hour (₹140)</button>
+            </div>
+            <div class="timer-section">
+                <div class="timer-display" id="snookerTimer">00:00:00</div>
+                <div class="action-btns">
+                    <button class="btn-start" data-game="snooker">▶ START GAME</button>
+                    <button class="btn-stop" data-game="snooker">⏹ STOP GAME</button>
+                </div>
+                <div class="amount-display" id="snookerAmount">Amount: ₹0</div>
+            </div>
+        </div>
+
+        <!-- BILL SECTION -->
+        <div class="bill-area">
+            <h3>🧾 CURRENT BILL</h3>
+            <div id="billItems"></div>
+            <div class="total-bill"><span>💰 TOTAL</span><span id="grandTotal">₹0</span></div>
+            <button class="whatsapp-btn" id="whatsappShareBtn">📲 SHARE BILL ON WHATSAPP</button>
+        </div>
+        <div style="font-size:12px; text-align:center; margin:10px;">⚠️ 30 minutes will be charged as half an hour</div>
+    </div>
+
+    <!-- Reports Tab -->
+    <div id="reportsTab" class="tab-pane">
+        <div class="report-card">
+            <h3>📆 TODAY'S INCOME</h3>
+            <div class="income-row"><span>PS5 Total:</span><span id="reportPs5">₹0</span></div>
+            <div class="income-row"><span>8 Pool Total:</span><span id="reportPool">₹0</span></div>
+            <div class="income-row"><span>Snooker Total:</span><span id="reportSnooker">₹0</span></div>
+            <div class="income-row"><strong>DAY TOTAL</strong><strong id="reportDayTotal">₹0</strong></div>
+            <button class="reset-day-btn" id="resetDayBtn">🔄 Reset Day (New Day)</button>
+        </div>
+        <div class="report-card">
+            <h3>📋 BILL HISTORY</h3>
+            <div id="billHistoryList">No bills yet</div>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <div class="nav-item">🏠 HOME</div><div class="nav-item">⏱ Running</div><div class="nav-item">🧾 Bills</div><div class="nav-item">📈 Reports</div><div class="nav-item">⚙️ Settings</div>
+    </div>
+</div>
+
+<script>
+    // ---------- RATES ----------
+    const PS5_RATES = {1:100, 2:180, 3:250, 4:320};   // per hour
+    const PS5_HALF = {1:70, 2:130, 3:200, 4:270};
+    const POOL_RATE = {hour:180, half:120};
+    const SNOOKER_RATE = {hour:220, half:140};
+
+    // state
+    let activeTimers = {
+        ps5: { active: false, startTime: null, elapsedSec: 0, interval: null, currentJoy: 2, currentDur: 'hour', currentAmount:0 },
+        pool: { active: false, startTime: null, elapsedSec: 0, interval: null, currentDur: 'hour', currentAmount:0 },
+        snooker: { active: false, startTime: null, elapsedSec: 0, interval: null, currentDur: 'hour', currentAmount:0 }
+    };
+
+    // daily totals & bills
+    let dailyIncome = { ps5:0, pool:0, snooker:0 };
+    let billHistory = [];   // each { items, total, timestamp }
+
+    // helper: load from localStorage
+    function loadData() {
+        let saved = localStorage.getItem("gamingBillingData");
+        if(saved) {
+            try{
+                let data = JSON.parse(saved);
+                dailyIncome = data.dailyIncome || { ps5:0, pool:0, snooker:0 };
+                billHistory = data.billHistory || [];
+            }catch(e){}
+        }
+        updateReportsUI();
+        renderBillHistory();
+    }
+    function saveData() {
+        localStorage.setItem("gamingBillingData", JSON.stringify({ dailyIncome, billHistory }));
+    }
+
+    function updateReportsUI() {
+        document.getElementById("reportPs5").innerText = "₹"+dailyIncome.ps5;
+        document.getElementById("reportPool").innerText = "₹"+dailyIncome.pool;
+        document.getElementById("reportSnooker").innerText = "₹"+dailyIncome.snooker;
+        let total = dailyIncome.ps5+dailyIncome.pool+dailyIncome.snooker;
+        document.getElementById("reportDayTotal").innerText = "₹"+total;
+    }
+
+    function renderBillHistory() {
+        let container = document.getElementById("billHistoryList");
+        if(!billHistory.length) { container.innerHTML = "No bills yet"; return; }
+        let html = "";
+        for(let i=billHistory.length-1; i>=0; i--) {
+            let b = billHistory[i];
+            html += `<div style="background:#0f121f; margin-bottom:10px; padding:10px; border-radius:20px;"><small>${b.timestamp}</small><div>`;
+            b.items.forEach(it=>{ html+=`<div>${it.name} : ₹${it.amount}</div>`; });
+            html+=`<strong>Total: ₹${b.total}</strong></div></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function addToBillAndIncome(game, amount, label) {
+        if(amount<=0) return;
+        // update daily income
+        if(game==='ps5') dailyIncome.ps5 += amount;
+        else if(game==='pool') dailyIncome.pool += amount;
+        else if(game==='snooker') dailyIncome.snooker += amount;
+        saveData();
+        updateReportsUI();
+
+        // add to current bill display (transient)
+        let billDiv = document.getElementById("billItems");
+        let existing = document.createElement("div");
+        existing.className = "bill-line";
+        let now = new Date().toLocaleTimeString();
+        existing.innerHTML = `<span>${label} (${now})</span><span>₹${amount}</span>`;
+        billDiv.appendChild(existing);
+        updateGrandTotal();
+
+        // store in bill history
+        let historyItem = { name: label, amount: amount };
+        // but history we'll push after final bill? simpler: we can combine at the moment of whatsapp share? 
+        // For simplicity we auto add to history each stop? but we want a bill per session. Let's store a "currentBillItems" array.
+    }
+
+    let currentBillItems = []; // { name, amount }
+
+    function updateGrandTotal() {
+        let total = currentBillItems.reduce((s,i)=>s+i.amount,0);
+        document.getElementById("grandTotal").innerText = "₹"+total;
+    }
+
+    function addSessionToBill(game, amount, durationText, joyText=""){
+        let name = `${game.toUpperCase()} ${joyText} ${durationText}`;
+        currentBillItems.push({ name, amount });
+        let billDiv = document.getElementById("billItems");
+        let line = document.createElement("div");
+        line.className = "bill-line";
+        line.innerHTML = `<span>${name}</span><span>₹${amount}</span>`;
+        billDiv.appendChild(line);
+        updateGrandTotal();
+        saveData();
+    }
+
+    // calculate amount based on elapsed seconds
+    function computeAmount(game, elapsedSec, joy=2, durType='hour') {
+        if(game === 'ps5') {
+            let ratePerHour = PS5_RATES[joy];
+            let halfRate = PS5_HALF[joy];
+            if(durType === 'hour') {
+                let hours = elapsedSec / 3600;
+                return Math.floor(hours * ratePerHour);
+            } else {
+                let halfSlots = elapsedSec / 1800;
+                return Math.floor(halfSlots * halfRate);
+            }
+        } else if(game === 'pool') {
+            let rate = (durType==='hour') ? POOL_RATE.hour : POOL_RATE.half;
+            let unitSec = (durType==='hour') ? 3600 : 1800;
+            let units = elapsedSec / unitSec;
+            return Math.floor(units * rate);
+        } else if(game === 'snooker') {
+            let rate = (durType==='hour') ? SNOOKER_RATE.hour : SNOOKER_RATE.half;
+            let unitSec = (durType==='hour') ? 3600 : 1800;
+            let units = elapsedSec / unitSec;
+            return Math.floor(units * rate);
+        }
+        return 0;
+    }
+
+    function updateTimerDisplay(game, elapsed) {
+        let hours = Math.floor(elapsed/3600);
+        let mins = Math.floor((elapsed%3600)/60);
+        let secs = elapsed%60;
+        let str = `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+        document.getElementById(`${game}Timer`).innerText = str;
+        let joy = (game==='ps5') ? activeTimers.ps5.currentJoy : 2;
+        let dur = activeTimers[game].currentDur;
+        let amount = computeAmount(game, elapsed, joy, dur);
+        activeTimers[game].currentAmount = amount;
+        document.getElementById(`${game}Amount`).innerText = `Amount: ₹${amount}`;
+    }
+
+    function startGame(game) {
+        if(activeTimers[game].active) return;
+        let joy = (game==='ps5') ? activeTimers.ps5.currentJoy : 2;
+        let dur = activeTimers[game].currentDur;
+        // reset elapsed
+        activeTimers[game].elapsedSec = 0;
+        activeTimers[game].active = true;
+        activeTimers[game].startTime = Date.now() - (activeTimers[game].elapsedSec*1000);
+        updateTimerDisplay(game,0);
+        if(activeTimers[game].interval) clearInterval(activeTimers[game].interval);
+        activeTimers[game].interval = setInterval(()=>{
+            if(activeTimers[game].active){
+                let now = Date.now();
+                let elapsed = Math.floor((now - activeTimers[game].startTime)/1000);
+                activeTimers[game].elapsedSec = elapsed;
+                updateTimerDisplay(game, elapsed);
+            }
+        }, 1000);
+    }
+
+    function stopGame(game) {
+        if(!activeTimers[game].active) return;
+        activeTimers[game].active = false;
+        if(activeTimers[game].interval) clearInterval(activeTimers[game].interval);
+        let elapsed = activeTimers[game].elapsedSec;
+        let joy = (game==='ps5') ? activeTimers.ps5.currentJoy : null;
+        let dur = activeTimers[game].currentDur;
+        let amount = computeAmount(game, elapsed, joy, dur);
+        if(amount === 0 && elapsed > 30) amount = (game==='ps5'? (dur==='hour'?PS5_RATES[joy]:PS5_HALF[joy]) : (game==='pool'? (dur==='hour'?180:120):(dur==='hour'?220:140)) );
+        if(amount>0){
+            let joyText = joy? `${joy}Joy` : "";
+            let durText = dur==='hour' ? "1Hr" : "0.5Hr";
+            addSessionToBill(game, amount, durText, joyText);
+            // add to daily totals again but careful double count: addSessionToBill updates dailyIncome? Let's sync
+            if(game==='ps5') dailyIncome.ps5 += amount;
+            else if(game==='pool') dailyIncome.pool += amount;
+            else if(game==='snooker') dailyIncome.snooker += amount;
+            saveData();
+            updateReportsUI();
+        }
+        // reset timer display
+        document.getElementById(`${game}Timer`).innerText = "00:00:00";
+        document.getElementById(`${game}Amount`).innerText = "Amount: ₹0";
+        activeTimers[game].elapsedSec = 0;
+    }
+
+    // event binding
+    document.querySelectorAll('.btn-start').forEach(btn=>{
+        btn.addEventListener('click',(e)=>{
+            let game = btn.dataset.game;
+            startGame(game);
+        });
+    });
+    document.querySelectorAll('.btn-stop').forEach(btn=>{
+        btn.addEventListener('click',(e)=>{
+            let game = btn.dataset.game;
+            stopGame(game);
+        });
+    });
+
+    // PS5 joystick
+    document.querySelectorAll('#ps5JoystickGroup .joy-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('#ps5JoystickGroup .joy-btn').forEach(b=>b.classList.remove('selected'));
+            btn.classList.add('selected');
+            let joy = parseInt(btn.dataset.joy);
+            activeTimers.ps5.currentJoy = joy;
+            let dur = activeTimers.ps5.currentDur;
+            let rate = dur==='hour' ? PS5_RATES[joy] : PS5_HALF[joy];
+            document.getElementById('ps5RateLabel').innerText = `₹${rate} / ${dur==='hour'?'hour':'half hour'}`;
+        });
+    });
+    function updatePs5Rate(){
+        let joy = activeTimers.ps5.currentJoy;
+        let dur = activeTimers.ps5.currentDur;
+        let rate = dur==='hour' ? PS5_RATES[joy] : PS5_HALF[joy];
+        document.getElementById('ps5RateLabel').innerHTML = `💰 Rate ₹${rate} / ${dur==='hour'?'hour':'half hour'}`;
+    }
+    document.querySelectorAll('#ps5DurGroup .dur-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('#ps5DurGroup .dur-btn').forEach(b=>b.classList.remove('selected-dur'));
+            btn.classList.add('selected-dur');
+            let dur = btn.dataset.dur;
+            activeTimers.ps5.currentDur = dur;
+            updatePs5Rate();
+        });
+    });
+    document.querySelectorAll('#poolDurGroup .dur-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('#poolDurGroup .dur-btn').forEach(b=>b.classList.remove('selected-dur'));
+            btn.classList.add('selected-dur');
+            activeTimers.pool.currentDur = btn.dataset.dur;
+        });
+    });
+    document.querySelectorAll('#snookerDurGroup .dur-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('#snookerDurGroup .dur-btn').forEach(b=>b.classList.remove('selected-dur'));
+            btn.classList.add('selected-dur');
+            activeTimers.snooker.currentDur = btn.dataset.dur;
+        });
+    });
+
+    // whatsapp share
+    document.getElementById('whatsappShareBtn').addEventListener('click',()=>{
+        let total = currentBillItems.reduce((s,i)=>s+i.amount,0);
+        if(currentBillItems.length===0){ alert("No active bill items. Stop a game to generate bill."); return; }
+        let msg = "🎮 *PLAYZ BILL* 🎱\n";
+        currentBillItems.forEach(it=>{ msg+=`${it.name} : ₹${it.amount}\n`; });
+        msg+=`\n💰 TOTAL: ₹${total}\n📍 PLAYZ Gaming Lounge\nThank you!`;
+        let encoded = encodeURIComponent(msg);
+        let phone = "918590608881";
+        window.open(`https://wa.me/${phone}?text=${encoded}`, '_blank');
+        // after share clear bill items?
+        currentBillItems = [];
+        document.getElementById("billItems").innerHTML = "";
+        updateGrandTotal();
+    });
+
+    document.getElementById("resetDayBtn").addEventListener("click",()=>{
+        if(confirm("Reset all daily income & history?")){
+            dailyIncome = { ps5:0, pool:0, snooker:0 };
+            billHistory = [];
+            saveData();
+            updateReportsUI();
+            renderBillHistory();
+            currentBillItems = [];
+            document.getElementById("billItems").innerHTML = "";
+            updateGrandTotal();
+        }
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            let tab = btn.dataset.tab;
+            document.getElementById('billingTab').classList.toggle('active-pane', tab==='billing');
+            document.getElementById('reportsTab').classList.toggle('active-pane', tab==='reports');
+            if(tab==='reports') { updateReportsUI(); renderBillHistory(); }
+        });
+    });
+    loadData();
+    updatePs5Rate();
+</script>
+</body>
+</html>
